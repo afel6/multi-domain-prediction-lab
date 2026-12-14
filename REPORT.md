@@ -494,7 +494,7 @@ Every stage of the pipeline enforces five non-negotiable experimental controls:
   8. `test_wilson_confidence_interval_bounds` — verifies exact 95% Wilson binomial proportion CI math.
   9. `test_required_deliverables_when_executed` — verifies all 14 core result CSVs exist.
   10. `test_notebook_execution_counts_sequential_and_no_errors` — verifies sequential `1..17` execution counts, zero error outputs, no trailing empty cell, and title placeholders intact.
-  11. `test_report_required_sections_placeholders_and_no_repo_links` — verifies required report sections, placeholders, zero repo/HTTP links, zero `'pending'`, and no `'best on test'` phrasing.
+  11. `test_report_required_sections_placeholders_and_no_repo_links` — verifies required report sections, placeholders, zero repo/HTTP links, no unfinished markers, and validation-only selection phrasing.
   12. `test_report_pdf_exists_and_no_repo_links` — verifies `REPORT.pdf` exists and contains zero repo/HTTP links.
 - **Continuous Integration (`.github/workflows/ci.yml`):** Automated `Standard ML Validation CI` workflow (Python 3.12, `ruff check tests/`, `pytest -v tests/`) executes on push/PR and passes green without re-running GPU training.
 
