@@ -7,9 +7,7 @@
   "scikit_learn": "1.6.1",
   "tensorflow": "2.21.0",
   "keras": "3.15.1",
-  "gpu_count": 1,
-  "gpu_names": [
-    "Tesla T4"
-  ],
+  "gpu_count": 0,
+  "gpu_names": [],
   "seed": 42
 }

@@ -1,2 +1,2 @@
-Selected_Config,Architecture,Test_N,Test_Accuracy,Test_Balanced_Acc,Test_Macro_F1
-A3,256-128 ReLU,2723,0.9265515975027543,0.9365457154836816,0.937990856441905
+Selected_Config,Architecture,Test_N,Test_Accuracy,Test_Balanced_Acc,Test_Macro_Precision,Test_Macro_Recall,Test_Macro_F1
+ANN 5,"64, 64 Tanh",2723,0.9280205655526992,0.9380611789886685,0.9395495196502991,0.9380611789886685,0.9387729901232783

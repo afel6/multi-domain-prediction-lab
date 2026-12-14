@@ -1,2 +1,2 @@
-Selected_Pipeline,Test_N,Correct_Count,Test_Accuracy,Test_Acc_Wilson95_Lo,Test_Acc_Wilson95_Hi,Test_Balanced_Acc,Test_F1,Test_ROC_AUC,Support_Vectors,TN,FP,FN,TP,Good_Recall_CI95,Bad_Recall_CI95
-"All_Features | rbf (C=10.0, gamma=0.01)",71,67,0.9436619718309859,0.8639039420002305,0.9778754806983033,0.9382608695652175,0.9565217391304348,0.9756521739130435,53,23,2,2,44,"[0.855, 0.988]","[0.750, 0.978]"
+Selected_Pipeline,Train_Time_s,Test_N,Correct_Count,Test_Accuracy,Test_Acc_Wilson95_Lo,Test_Acc_Wilson95_Hi,Test_Balanced_Acc,Test_Macro_Precision,Test_Macro_Recall,Test_Macro_F1,Test_Binary_F1,Test_ROC_AUC,Support_Vectors,TN,FP,FN,TP,Good_Recall_CI95,Bad_Recall_CI95
+"SelectKBest_MI_k10 | rbf (C=1.0, gamma=scale)",0.1003,71,68,0.9577464788732394,0.882975839595153,0.9855267393795246,0.9582608695652174,0.9504273504273504,0.9582608695652174,0.9541047188106011,0.967032967032967,0.9669565217391304,73,24,1,2,44,"[0.855, 0.988]","[0.805, 0.993]"

@@ -4,4 +4,5 @@ __pycache__/
 .ruff_cache/
 .ipynb_checkpoints/
 standard_ml_outputs.zip
+SUBMISSION_READY/
 *.tmp

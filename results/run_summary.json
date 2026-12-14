@@ -1,5 +1,5 @@
 {
-  "total_runtime_sec": 636.45,
+  "total_runtime_sec": 1428.02,
   "environment": {
     "python": "3.13.18",
     "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
@@ -9,89 +9,113 @@
     "scikit_learn": "1.6.1",
     "tensorflow": "2.21.0",
     "keras": "3.15.1",
-    "gpu_count": 1,
-    "gpu_names": [
-      "Tesla T4"
-    ],
+    "gpu_count": 0,
+    "gpu_names": [],
     "seed": 42
   },
   "task_a_drybean_best": {
-    "Selected_Config": "A3",
-    "Architecture": "256-128 ReLU",
+    "Selected_Config": "ANN 5",
+    "Architecture": "64, 64 Tanh",
     "Test_N": 2723,
-    "Test_Accuracy": 0.9265515975027543,
-    "Test_Balanced_Acc": 0.9365457154836816,
-    "Test_Macro_F1": 0.937990856441905
+    "Test_Accuracy": 0.9280205655526992,
+    "Test_Balanced_Acc": 0.9380611789886685,
+    "Test_Macro_Precision": 0.9395495196502991,
+    "Test_Macro_Recall": 0.9380611789886685,
+    "Test_Macro_F1": 0.9387729901232783
   },
   "task_a_concrete_best": {
-    "Selected_Config": "A3",
-    "Architecture": "256-128 ReLU",
+    "Selected_Config": "ANN 2",
+    "Architecture": "64, 64, 64, 64 ReLU",
     "Test_N": 206,
-    "Test_MAE_MPa": 3.1843812465667725,
-    "Test_RMSE_MPa": 4.237548539775459,
-    "Test_R2": 0.9340760111808777
+    "Test_MAE_MPa": 3.4548463821411133,
+    "Test_RMSE_MPa": 4.717413706755904,
+    "Test_R2": 0.9183000326156616
   },
   "task_b_ionosphere_best": {
-    "Selected_Pipeline": "All_Features | rbf (C=10.0, gamma=0.01)",
+    "Selected_Pipeline": "SelectKBest_MI_k10 | rbf (C=1.0, gamma=scale)",
+    "Train_Time_s": 0.1003,
     "Test_N": 71,
-    "Correct_Count": 67,
-    "Test_Accuracy": 0.9436619718309859,
-    "Test_Acc_Wilson95_Lo": 0.8639039420002305,
-    "Test_Acc_Wilson95_Hi": 0.9778754806983033,
-    "Test_Balanced_Acc": 0.9382608695652175,
-    "Test_F1": 0.9565217391304348,
-    "Test_ROC_AUC": 0.9756521739130435,
-    "Support_Vectors": 53,
-    "TN": 23,
-    "FP": 2,
+    "Correct_Count": 68,
+    "Test_Accuracy": 0.9577464788732394,
+    "Test_Acc_Wilson95_Lo": 0.882975839595153,
+    "Test_Acc_Wilson95_Hi": 0.9855267393795246,
+    "Test_Balanced_Acc": 0.9582608695652174,
+    "Test_Macro_Precision": 0.9504273504273504,
+    "Test_Macro_Recall": 0.9582608695652174,
+    "Test_Macro_F1": 0.9541047188106011,
+    "Test_Binary_F1": 0.967032967032967,
+    "Test_ROC_AUC": 0.9669565217391304,
+    "Support_Vectors": 73,
+    "TN": 24,
+    "FP": 1,
     "FN": 2,
     "TP": 44,
     "Good_Recall_CI95": "[0.855, 0.988]",
-    "Bad_Recall_CI95": "[0.750, 0.978]"
+    "Bad_Recall_CI95": "[0.805, 0.993]"
   },
   "task_c_cnn_best": {
-    "Selected_Config": "C3",
-    "Val_Accuracy": 0.9875,
-    "Val_Macro_F1": 0.9874107061752427,
-    "Test_Accuracy": 0.9895,
-    "Test_Macro_F1": 0.9894243210953958
+    "Selected_Config": "CNN 2",
+    "Val_Accuracy": 0.976,
+    "Val_Macro_Precision": 0.9756927904536898,
+    "Val_Macro_Recall": 0.9757928628234745,
+    "Val_Macro_F1": 0.9756447436276876,
+    "Test_Accuracy": 0.976,
+    "Test_Macro_Precision": 0.9761297131416089,
+    "Test_Macro_Recall": 0.9755147219914608,
+    "Test_Macro_F1": 0.9756796321053294
   },
   "task_c_frozen_comparison": [
     {
-      "Model": "End-to-End CNN (C3)",
-      "Selected_Params": "C2 + light shift/rotation aug (no flips)",
-      "Val_Accuracy": 0.9875,
-      "Val_Macro_F1": 0.9874107061752427,
-      "Test_Accuracy": 0.9895,
-      "Test_Macro_F1": 0.9894243210953958,
-      "Train_Time_s": 48.09
+      "Model": "End-to-End CNN (CNN 2)",
+      "Selected_Params": "3 blocks (16, 32, 64) + GAP + Dense(64)",
+      "Val_Accuracy": 0.976,
+      "Val_Macro_Precision": 0.9756927904536898,
+      "Val_Macro_Recall": 0.9757928628234745,
+      "Val_Macro_F1": 0.9756447436276876,
+      "Test_Accuracy": 0.976,
+      "Test_Macro_Precision": 0.9761297131416089,
+      "Test_Macro_Recall": 0.9755147219914608,
+      "Test_Macro_F1": 0.9756796321053294,
+      "Train_Time_s": 288.98
     },
     {
       "Model": "Frozen CNN + ANN (MLP)",
-      "Selected_Params": "128-64 ReLU Drop0.2 (ep 4/14, 25,418 params)",
-      "Val_Accuracy": 0.9885,
-      "Val_Macro_F1": 0.9884589258148028,
-      "Test_Accuracy": 0.99,
-      "Test_Macro_F1": 0.9898288338969558,
-      "Train_Time_s": 10.43
+      "Selected_Params": "64-64 ReLU Drop0.2 (ep 7/17, 8,970 params)",
+      "Val_Accuracy": 0.968,
+      "Val_Macro_Precision": 0.9676950604275583,
+      "Val_Macro_Recall": 0.9676061714972264,
+      "Val_Macro_F1": 0.9674545368695264,
+      "Test_Accuracy": 0.9725,
+      "Test_Macro_Precision": 0.972557452862476,
+      "Test_Macro_Recall": 0.9720314275453521,
+      "Test_Macro_F1": 0.9722352133582313,
+      "Train_Time_s": 6.13
     },
     {
       "Model": "Frozen CNN + SVM (RBF)",
-      "Selected_Params": "C=10, gamma=auto",
-      "Val_Accuracy": 0.989,
-      "Val_Macro_F1": 0.9890039969819331,
-      "Test_Accuracy": 0.989,
-      "Test_Macro_F1": 0.9888826596706526,
-      "Train_Time_s": 0.18
+      "Selected_Params": "C=1.0, gamma=0.1",
+      "Val_Accuracy": 0.976,
+      "Val_Macro_Precision": 0.9756120448495798,
+      "Val_Macro_Recall": 0.9758886212733916,
+      "Val_Macro_F1": 0.9756575681703927,
+      "Test_Accuracy": 0.975,
+      "Test_Macro_Precision": 0.9748813454616592,
+      "Test_Macro_Recall": 0.9744949451349619,
+      "Test_Macro_F1": 0.9746588853568692,
+      "Train_Time_s": 0.631
     },
     {
       "Model": "Frozen CNN + Random Forest",
-      "Selected_Params": "n_estimators=300, max_depth=None",
-      "Val_Accuracy": 0.989,
-      "Val_Macro_F1": 0.9889935818689622,
-      "Test_Accuracy": 0.9875,
-      "Test_Macro_F1": 0.9873566051378267,
-      "Train_Time_s": 2.91
+      "Selected_Params": "n_estimators=300, max_depth=15",
+      "Val_Accuracy": 0.9665,
+      "Val_Macro_Precision": 0.9660673042154275,
+      "Val_Macro_Recall": 0.9661625813243544,
+      "Val_Macro_F1": 0.9660300122592043,
+      "Test_Accuracy": 0.971,
+      "Test_Macro_Precision": 0.9709905879461477,
+      "Test_Macro_Recall": 0.9705324981539011,
+      "Test_Macro_F1": 0.9707335415158257,
+      "Train_Time_s": 8.922
     }
   ]
 }

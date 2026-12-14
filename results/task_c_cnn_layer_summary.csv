@@ -1,0 +1,27 @@
+Model,Layer,Type,Output_Shape,Trainable_Params
+CNN 1,input_image,InputLayer,"(None, 28, 28, 1)",0
+CNN 1,conv1_16,Conv2D,"(None, 28, 28, 16)",160
+CNN 1,pool1,MaxPooling2D,"(None, 14, 14, 16)",0
+CNN 1,conv2_32,Conv2D,"(None, 14, 14, 32)",4640
+CNN 1,pool2,MaxPooling2D,"(None, 7, 7, 32)",0
+CNN 1,gap,GlobalAveragePooling2D,"(None, 32)",0
+CNN 1,penultimate,Dense,"(None, 64)",2112
+CNN 1,output_softmax,Dense,"(None, 10)",650
+CNN 2,input_image,InputLayer,"(None, 28, 28, 1)",0
+CNN 2,conv1_16,Conv2D,"(None, 28, 28, 16)",160
+CNN 2,pool1,MaxPooling2D,"(None, 14, 14, 16)",0
+CNN 2,conv2_32,Conv2D,"(None, 14, 14, 32)",4640
+CNN 2,pool2,MaxPooling2D,"(None, 7, 7, 32)",0
+CNN 2,conv3_64,Conv2D,"(None, 7, 7, 64)",18496
+CNN 2,pool3,MaxPooling2D,"(None, 3, 3, 64)",0
+CNN 2,gap,GlobalAveragePooling2D,"(None, 64)",0
+CNN 2,penultimate,Dense,"(None, 64)",4160
+CNN 2,output_softmax,Dense,"(None, 10)",650
+CNN 3,input_image,InputLayer,"(None, 28, 28, 1)",0
+CNN 3,conv1_32,Conv2D,"(None, 28, 28, 32)",320
+CNN 3,pool1,MaxPooling2D,"(None, 14, 14, 32)",0
+CNN 3,conv2_64,Conv2D,"(None, 14, 14, 64)",18496
+CNN 3,pool2,MaxPooling2D,"(None, 7, 7, 64)",0
+CNN 3,gap,GlobalAveragePooling2D,"(None, 64)",0
+CNN 3,penultimate,Dense,"(None, 64)",4160
+CNN 3,output_softmax,Dense,"(None, 10)",650
