@@ -15,7 +15,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-NB_PATH = REPO_ROOT / "COE305_Raouf_Standard_ML.ipynb"
+NB_PATH = REPO_ROOT / "COE305_Abdalraouf_Standard_ML.ipynb"
 
 FORBIDDEN_CV_TOKENS = [
     "GridSearchCV",
@@ -182,9 +182,9 @@ def test_notebook_execution_counts_sequential_and_no_errors():
     title_src = "".join(nb["cells"][0].get("source", []))
     assert "Abdalraouf Alkabir" in title_src, "Missing student name in notebook title cell"
     assert "2309015482" in title_src, "Missing student ID in notebook title cell"
-    assert "[Full Name]" not in title_src, "Unreplaced [Full Name] in notebook title cell"
-    assert "[Student ID]" not in title_src, "Unreplaced [Student ID] in notebook title cell"
-    assert "[Section]" in title_src, "Missing [Section] placeholder in notebook title cell"
+    assert "**Section:** `3`" in title_src, "Missing Section 3 in notebook title cell"
+    for ph in ("[Full Name]", "[Student ID]", "[Section]"):
+        assert ph not in title_src, f"Unreplaced placeholder {ph} in notebook title cell"
 
 
 def test_report_required_sections_placeholders_and_no_repo_links():
@@ -194,9 +194,9 @@ def test_report_required_sections_placeholders_and_no_repo_links():
     low = txt.lower()
     assert "Abdalraouf Alkabir" in txt, "Missing student name in REPORT.md"
     assert "2309015482" in txt, "Missing student ID in REPORT.md"
-    assert "[Full Name]" not in txt, "Unreplaced [Full Name] in REPORT.md"
-    assert "[Student ID]" not in txt, "Unreplaced [Student ID] in REPORT.md"
-    assert "[Section]" in txt, "Missing [Section] placeholder in REPORT.md"
+    assert "**Section:** `3`" in txt, "Missing Section 3 in REPORT.md"
+    for ph in ("[Full Name]", "[Student ID]", "[Section]"):
+        assert ph not in txt, f"Unreplaced placeholder {ph} in REPORT.md"
     for sec in (
         "## 1. Executive Summary",
         "## 2. Contents",

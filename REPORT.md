@@ -2,10 +2,10 @@
 
 **Student Name:** Abdalraouf Alkabir  
 **Student ID:** `2309015482`  
-**Section:** `[Section]`  
+**Section:** `3`  
 **Course:** COE305 Machine Learning (Individual Work)  
 **Deadline:** 28 December 2026, 17:00 (Europe/Istanbul)  
-**Submission Deliverables:** (1) `COE305_Raouf_Standard_ML.ipynb` (executed notebook, 18 code cells with all outputs embedded) · (2) `REPORT.pdf` (this standalone report)  
+**Submission Deliverables:** (1) `COE305_Abdalraouf_Standard_ML.ipynb` (executed notebook, 18 code cells with all outputs embedded) · (2) `REPORT.pdf` (this standalone report)  
 **Execution Environment:** Google Colab CPU Runtime (Python 3.13.18, TensorFlow 2.21.0, Keras 3.15.1, scikit-learn 1.6.1)  
 **Total End-to-End Runtime:** 1,428.0 s (23.80 minutes) | **Global Seed:** `42`
 
@@ -13,7 +13,7 @@
 
 ## 1. Executive Summary
 
-This report presents a complete empirical evaluation of Artificial Neural Networks (Task 1), Support Vector Machines with Feature Selection and PCA (Task 2), and Convolutional Neural Networks with Frozen-Feature Transfer (Task 3) across four benchmark datasets under strict anti-leakage and zero-cross-validation rules. Every experiment matches the exact rubric architecture and hyperparameter tables and was executed end-to-end in `COE305_Raouf_Standard_ML.ipynb` on Google Colab (`1,428.0 s` / `23.80 min`), producing all 22 figures and 22 result files referenced below.
+This report presents a complete empirical evaluation of Artificial Neural Networks (Task 1), Support Vector Machines with Feature Selection and PCA (Task 2), and Convolutional Neural Networks with Frozen-Feature Transfer (Task 3) across four benchmark datasets under strict anti-leakage and zero-cross-validation rules. Every experiment matches the exact rubric architecture and hyperparameter tables and was executed end-to-end in `COE305_Abdalraouf_Standard_ML.ipynb` on Google Colab (`1,428.0 s` / `23.80 min`), producing all 22 figures and 22 result files referenced below.
 
 ### Headline Results Summary
 
@@ -526,7 +526,7 @@ Freezing the validation-selected `CNN 2` backbone (trained on the 6,000 training
 
 1. **Exact Rubric Alignment Across All Three Tasks:**  
    *Challenge:* Ensuring clean controlled comparisons (depth vs. width vs. activation vs. pure Dropout 0.3 in Task 1; fixed `C = 1` across 5 kernels before the exact 4 RBF pairs in Task 2; exact 2-block/3-block `GAP` + `Dense(64)` CNNs with layer tables, architecture diagram, feature maps, and LR curves in Task 3).  
-   *Solution:* Implemented every exact rubric architecture and hyperparameter table verbatim in `COE305_Raouf_Standard_ML.ipynb`, added per-epoch LR logging (`get_lr_history` supporting Keras 3 `'learning_rate'`), generated all 22 figures and 22 CSV/JSON files in one clean Colab run, and verified zero leakage / zero CV via automated tests.
+   *Solution:* Implemented every exact rubric architecture and hyperparameter table verbatim in `COE305_Abdalraouf_Standard_ML.ipynb`, added per-epoch LR logging (`get_lr_history` supporting Keras 3 `'learning_rate'`), generated all 22 figures and 22 CSV/JSON files in one clean Colab run, and verified zero leakage / zero CV via automated tests.
 
 2. **Small Ionosphere Sample ($N = 351$), Constant Feature & No-CV ROC-AUC:**  
    *Challenge:* Only 70 validation and 71 test rows create high variance in accuracy; `Attribute2` has exact zero variance on train (causing ANOVA $F$ warnings); and `SVC(probability=True)` invokes internal 5-fold CV.  
@@ -553,7 +553,7 @@ Freezing the validation-selected `CNN 2` backbone (trained on the 6,000 training
 
 ### A.1 Self-Audit Checklist (35 + 25 + 40 = 100 Points — Brief Self-Check, Not a Guaranteed Mark)
 
-> **Self-Audit Disclosure:** The original assignment PDF was not accessed directly; every criterion below is self-audited against Raouf's requirements brief and the detailed `35 + 25 + 40 = 100` rubric breakdown. This score is an internal completeness self-check, not a guaranteed course grade.
+> **Self-Audit Disclosure:** The original assignment PDF was not accessed directly; every criterion below is self-audited against the course requirements brief and the detailed `35 + 25 + 40 = 100` rubric breakdown. This score is an internal completeness self-check, not a guaranteed course grade.
 
 | # | Requirement | Max Pts | Where Satisfied (Notebook + Report) | Concrete Evidence | Status | Score |
 |---|---|---:|---|---|---|---:|
@@ -587,12 +587,12 @@ Freezing the validation-selected `CNN 2` backbone (trained on the 6,000 training
 ### A.3 Automated Tests & CI Verification Evidence
 
 - **Static Lint (`ruff check tests/`):** `All checks passed!` (0 warnings, 0 errors).
-- **Automated Test Suite (`pytest -v tests/`):** **12 / 12 passed**, verifying valid nbformat JSON, Python AST syntax across all 18 code cells, sequential `1..18` execution counts with zero error outputs and no trailing empty cells, zero forbidden CV APIs (including zero `probability=True`), zero `fit_transform` calls on validation/test, exact 60/20/20 stratified classification & quintile regression splits (quintile bin absent from features), train-only preprocessing isolation, 95% Wilson binomial proportion CI math, presence of all expected result CSVs, student name/ID/`[Section]` checks, required report sections, and zero repo/HTTP links in `REPORT.md` and `REPORT.pdf`.
+- **Automated Test Suite (`pytest -v tests/`):** **12 / 12 passed**, verifying valid nbformat JSON, Python AST syntax across all 18 code cells, sequential `1..18` execution counts with zero error outputs and no trailing empty cells, zero forbidden CV APIs (including zero `probability=True`), zero `fit_transform` calls on validation/test, exact 60/20/20 stratified classification & quintile regression splits (quintile bin absent from features), train-only preprocessing isolation, 95% Wilson binomial proportion CI math, presence of all expected result CSVs, student name/ID/section checks, required report sections, and zero repo/HTTP links in `REPORT.md` and `REPORT.pdf`.
 - **Continuous Integration (`.github/workflows/ci.yml`):** Automated `Standard ML Validation CI` workflow (Python 3.12, `ruff check tests/`, `pytest -v tests/`) executes on push/PR and passes green without re-running training.
 
 ### A.4 Deliverable File Inventory
 
-- `COE305_Raouf_Standard_ML.ipynb` — Executed 28-cell report-style notebook (10 Markdown, 18 code cells numbered `[1]`–`[18]` with all Colab outputs embedded).
+- `COE305_Abdalraouf_Standard_ML.ipynb` — Executed 28-cell report-style notebook (10 Markdown, 18 code cells numbered `[1]`–`[18]` with all Colab outputs embedded).
 - `REPORT.md` & `REPORT.pdf` — Written technical report and standalone publication-styled PDF with cover page, all tables, all 22 embedded figures, interpretations, challenges, verification appendix, and references.
 - `README.md`, `requirements.txt`, `tests/test_standard_ml.py`, `.github/workflows/ci.yml`.
 - `figures/` (22 PNGs): 4 EDA, 6 Task 1 (incl. Dry Bean & Concrete LR curves), 5 Task 2, 7 Task 3 (incl. architecture diagram, LR curves, and sample feature maps).
