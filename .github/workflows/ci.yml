@@ -1,4 +1,4 @@
-name: Standard ML Validation CI
+name: Multi-Domain Prediction Lab CI
 
 on:
   push:

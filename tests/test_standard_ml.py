@@ -219,3 +219,47 @@ def test_report_pdf_exists_and_no_repo_links():
     assert b"github.com" not in raw.lower()
     assert b"https://" not in raw.lower()
 
+
+def test_readme_portfolio_structure_and_author():
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    first_line = readme.splitlines()[0].strip()
+    assert first_line == "# Multi-Domain Prediction Lab"
+    assert "Abdalraouf Alkabir" in readme
+    for heading in (
+        "## Overview",
+        "## Problem Domains",
+        "## Methods",
+        "## Results",
+        "## Repository Structure",
+        "## How to Run",
+        "## Reproducibility",
+        "## Author",
+    ):
+        assert heading in readme, f"Missing heading '{heading}' in README.md"
+    for line in readme.splitlines():
+        if line.lstrip().startswith("#"):
+            assert "coe305" not in line.lower(), f"Course code found in README heading: {line}"
+
+
+def test_spec_lock_configs_present_in_results():
+    res_dir = REPO_ROOT / "results"
+    if not res_dir.exists():
+        pytest.skip("results/ not present")
+    bean_df = pd.read_csv(res_dir / "task_a_drybean_val_results.csv")
+    conc_df = pd.read_csv(res_dir / "task_a_concrete_val_results.csv")
+    expected_ann = ["ANN 1", "ANN 2", "ANN 3", "ANN 4", "ANN 5", "ANN 6"]
+    assert list(bean_df["Config"]) == expected_ann
+    assert list(conc_df["Config"]) == expected_ann
+
+    p21_df = pd.read_csv(res_dir / "task_b_svm_part21_fixed_c1.csv")
+    assert set(p21_df["Kernel"]) == {"linear", "rbf", "poly_deg2", "poly_deg3", "sigmoid"}
+    assert (p21_df["C"] == 1.0).all()
+
+    p22_df = pd.read_csv(res_dir / "task_b_svm_part22_rbf_pairs.csv")
+    pairs = set(zip(p22_df["C"].astype(float), p22_df["Gamma"].astype(str)))
+    assert pairs == {(1.0, "scale"), (0.1, "scale"), (10.0, "scale"), (1.0, "0.01"), (1.0, "1.0")}
+
+    cnn_df = pd.read_csv(res_dir / "task_c_cnn_val_results.csv")
+    assert list(cnn_df["Config"]) == ["CNN 1", "CNN 2", "CNN 3"]
+
+
