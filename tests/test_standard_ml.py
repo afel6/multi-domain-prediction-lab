@@ -167,3 +167,48 @@ def test_required_deliverables_when_executed():
     ]
     for name in expected_csvs:
         assert (res_dir / name).exists(), f"Missing expected result table: {name}"
+
+
+def test_notebook_execution_counts_sequential_and_no_errors():
+    nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
+    code_cells = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    counts = [c.get("execution_count") for c in code_cells]
+    assert counts == list(range(1, len(code_cells) + 1)), f"Non-sequential execution_counts: {counts}"
+    for idx, cell in enumerate(code_cells, 1):
+        for out in cell.get("outputs", []):
+            assert out.get("output_type") != "error", f"Error output in code cell {idx}"
+    assert "".join(nb["cells"][-1].get("source", [])).strip(), "Trailing empty cell detected"
+    title_src = "".join(nb["cells"][0].get("source", []))
+    for ph in ("[Full Name]", "[Student ID]", "[Section]"):
+        assert ph in title_src, f"Missing placeholder {ph} in notebook title cell"
+
+
+def test_report_required_sections_placeholders_and_no_repo_links():
+    report_md = REPO_ROOT / "REPORT.md"
+    assert report_md.exists(), "Missing REPORT.md"
+    txt = report_md.read_text(encoding="utf-8")
+    low = txt.lower()
+    for ph in ("[Full Name]", "[Student ID]", "[Section]"):
+        assert ph in txt, f"Missing placeholder {ph} in REPORT.md"
+    for sec in (
+        "## 1. Executive Summary",
+        "## 2. Contents",
+        "## 3. Methodology",
+        "## 8. Challenges",
+        "## 10. Verification Appendix",
+        "## 11. References",
+    ):
+        assert sec in txt, f"Missing required section '{sec}' in REPORT.md"
+    for forbidden in ("github.com", "http://", "https://", "best on test", "best test", "test-best"):
+        assert forbidden not in low, f"Forbidden phrase/link '{forbidden}' in REPORT.md"
+    assert "pending" not in low, "Dangling 'pending' text found in REPORT.md"
+
+
+def test_report_pdf_exists_and_no_repo_links():
+    report_pdf = REPO_ROOT / "REPORT.pdf"
+    assert report_pdf.exists(), "Missing REPORT.pdf"
+    raw = report_pdf.read_bytes()
+    assert len(raw) > 100_000, f"REPORT.pdf unexpectedly small ({len(raw)} bytes)"
+    assert b"github.com" not in raw.lower()
+    assert b"https://" not in raw.lower()
+

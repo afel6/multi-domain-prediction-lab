@@ -25,9 +25,9 @@ This report documents the complete empirical evaluation of three supervised lear
 | **Task C1 — MNIST 10k CNN** ($N_{\text{test}} = 2{,}000$, official test unused) | **C3** (3 conv blocks + BN + Drop + light shift/rot, no flips, 242,218 params) | Acc **`0.9875`**, Macro-F1 **`0.9874`** (ep 24/34, 48.1 s) | Acc **`0.9895`** (`1,979/2,000`, 21 errors), Macro-F1 **`0.9894`** |
 | **Task C2 — Frozen CNN Features** (128-d penultimate, train-only scaling) | End-to-End `C3` vs Frozen + ANN / SVM (RBF) / RF | Val Acc: CNN `0.9875`, ANN `0.9885`, SVM `0.9890`, RF `0.9890` | Test Acc: CNN `0.9895`, **ANN `0.9900`** (F1 `0.9898`), **SVM `0.9890`** (`0.18 s`), **RF `0.9875`** (`2.91 s`) |
 
-**What this shows:** Across all four benchmarks, validation-selected models transfer cleanly to the single-touch test sets with small, well-behaved validation–test gaps (`-1.0 pp` Dry Bean Macro-F1, `+0.042` Concrete $R^2$, `-2.8 pp` Ionosphere accuracy within its 95% Wilson interval, and `+0.20 pp` MNIST CNN accuracy).  
-**Why:** Strict train-only preprocessing, stratified 60/20/20 splitting, and regularised training schedules (`Adam` + `ReduceLROnPlateau` + early stopping) prevent optimistic selection bias and memorisation.  
-**Limitation:** Because cross-validation is prohibited, model selection relies on a single 20% validation split, which introduces higher selection variance on small datasets (especially Ionosphere, $N_{\text{val}} = 70$).
+**What this shows:** Across all four benchmarks on this single 60/20/20 split (`seed = 42`), validation-selected models transfer cleanly to the single-touch test sets with small observed validation–test deltas (`-1.0 pp` Dry Bean Macro-F1, `+0.042` Concrete $R^2$, `-2.8 pp` Ionosphere accuracy within its 95% Wilson binomial proportion CI, and `+0.20 pp` MNIST CNN accuracy).  
+**Why:** Train-only preprocessing, stratified 60/20/20 splitting (including quintile stratification for Concrete as a design choice), and regularised training schedules (`Adam` + `ReduceLROnPlateau` + early stopping) guard against leakage and severe memorisation.  
+**Limitation:** Because cross-validation is prohibited, all selections and comparisons come from a single 60/20/20 split (`seed = 42`), so small metric differences should not be interpreted as causal superiority — especially on Ionosphere ($N_{\text{val}} = 70$, $N_{\text{test}} = 71$).
 
 ---
 
@@ -51,7 +51,7 @@ This report documents the complete empirical evaluation of three supervised lear
    - 6.3 Final Single-Touch Test Evaluation
 7. Task C — Convolutional Neural Networks & Frozen-Feature Transfer (MNIST 10k)
    - 7.1 CNN Configurations (C1–C3) & Validation Selection
-   - 7.2 End-to-End Best CNN Final Test Evaluation
+   - 7.2 Validation-Selected CNN (C3) Final Single-Touch Test Evaluation
    - 7.3 Frozen Penultimate Features vs End-to-End CNN
 8. Challenges Encountered & How They Were Solved
 9. Discussion & Limitations
@@ -70,9 +70,9 @@ This report documents the complete empirical evaluation of three supervised lear
 Every stage of the pipeline enforces five non-negotiable experimental controls:
 
 1. **Zero Cross-Validation Rule:** Cross-validation is strictly forbidden by the course specification. No `GridSearchCV`, `RandomizedSearchCV`, `cross_val_score`, `cross_validate`, `KFold`, `StratifiedKFold`, or `CalibratedClassifierCV` is imported or called anywhere. In addition, `SVC(probability=True)` is intentionally avoided because scikit-learn's Platt scaling runs internal 5-fold cross-validation; ROC-AUC is computed directly from `SVC.decision_function`. All architecture, kernel, $C$, $\gamma$, feature-selection, and PCA choices are made strictly on the **validation split**.
-2. **Deterministic 60/20/20 Splits (`seed = 42`):** Constructed via two stratified `train_test_split` calls (`test_size=0.20` for test, then `test_size=0.25` on the remaining 80% for validation). Classification datasets are stratified by class label; Concrete regression is stratified by 5 target-strength quintile bins (`pd.qcut(..., q=5)`) used **exclusively for splitting** and never supplied as a model feature. For MNIST, a stratified 10,000-image subset (`seed = 42`) is drawn from the 60,000 training pool and split 6,000 / 2,000 / 2,000; the official 10,000 MNIST test set is not used so that the 60/20/20 split rule holds uniformly.
+2. **Deterministic 60/20/20 Splits (`seed = 42`):** Constructed via two stratified `train_test_split` calls (`test_size=0.20` for test, then `test_size=0.25` on the remaining 80% for validation). Classification datasets are stratified by class label; Concrete regression is stratified by 5 target-strength quintile bins (`pd.qcut(..., q=5)`) as a design choice used **exclusively for splitting** and never supplied as a model feature. For MNIST, a stratified 10,000-image subset (`seed = 42`) is drawn from the 60,000 training pool and split 6,000 / 2,000 / 2,000; the official 10,000 MNIST test set is unused by design so that the 60/20/20 split rule holds uniformly.
 3. **Train-Only Preprocessing:** `StandardScaler`, `VarianceThreshold(0.0)`, `SelectKBest` (ANOVA $F$ and Mutual Information), `PCA`, Concrete target `StandardScaler`, and the frozen CNN backbone are fit **exclusively on `X_train` (and `y_train`)** and applied via `.transform()` / `.predict()` to validation and test splits. Concrete predictions are inverted back to original MPa units before computing MAE, RMSE, and $R^2$.
-4. **Single-Touch Test Evaluation:** The held-out test set is untouched during exploration, scaling, feature selection, and tuning, and is evaluated **once** at the end of each task for final reporting.
+4. **Single-Touch Test Evaluation & Interval Reporting:** The held-out test set is untouched during exploration, scaling, feature selection, and tuning, and is evaluated **once** at the end of each task for final reporting (never used for model selection). For Ionosphere's small binary splits, uncertainty is quantified using 95% Wilson **binomial proportion confidence intervals** [10]; no conformal or regression prediction intervals are computed or claimed in this standard deliverable.
 5. **Neural Network Controls:** All ANNs and CNNs use `Adam` (`lr = 1e-3`) [8], `ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=5, min_lr=1e-5)`, and `EarlyStopping(monitor='val_loss', restore_best_weights=True)` with `PYTHONHASHSEED`, Python `random`, NumPy, and `tf.keras.utils.set_random_seed(42)` reset before every training run. Epochs run, best epoch, training time, and parameter counts are logged for every run.
 
 ---
@@ -184,7 +184,7 @@ Every stage of the pipeline enforces five non-negotiable experimental controls:
 | A6 | 128–64 ReLU + BN + Drop 0.2 | 11,463 | 53 | 38 | 34.88 | 0.1674 | 0.9405 | 0.9472 | 0.9483 |
 
 **What this shows:** All six MLPs achieve tightly clustered validation Macro-F1 (`0.9451`–`0.9484`), with **`A3` (`256–128 ReLU`)** achieving the highest validation Macro-F1 (`0.948427`) and therefore selected under the pre-specified validation criterion.  
-**Why:** The 16 standardised geometric bean features are already informative enough that moderate-to-high capacity networks reach near-Bayes-optimal tabular performance; `A6` achieves the lowest cross-entropy loss (`0.1674`) and fastest convergence (`38` best epochs) via batch normalisation, while `A3` edges ahead slightly on Macro-F1.  
+**Why:** The 16 standardised geometric bean features are already informative enough that moderate-to-high capacity networks reach strong tabular performance; `A6` achieves the lowest cross-entropy loss (`0.1674`) and fastest convergence (`38` best epochs) via batch normalisation, while `A3` edges ahead slightly on validation Macro-F1.  
 **Limitation:** Because `A3` (`0.948427`), `A4` (`0.948361`), and `A6` (`0.948314`) differ by `< 0.00012` Macro-F1 on a single validation split, their ranking is statistically indistinguishable within split noise.
 
 ![Dry Bean ANN Learning Curves](figures/task_a_drybean_learning_curves.png)
@@ -213,7 +213,7 @@ Every stage of the pipeline enforces five non-negotiable experimental controls:
 ![Dry Bean Test Confusion Matrix](figures/task_a_drybean_test_cm.png)
 
 **What this shows:** Both raw-count and row-normalised confusion matrices confirm strong diagonal dominance (`≥ 0.92` recall on 6 of 7 classes) with the largest off-diagonal errors concentrated symmetrically between `SIRA` and `DERMASON` (and smaller confusion between `BARBUNYA` and `CALI`).  
-**Why:** Visually confirms the per-class F1 breakdown and proves errors are physically plausible inter-variety overlaps rather than systematic model failure.  
+**Why:** Visually aligns with the per-class F1 breakdown and indicates that errors are consistent with physically plausible inter-variety overlaps rather than systematic model failure.  
 **Limitation:** Single-split confusion counts do not show error bars per cell, though $N_{\text{test}} = 2{,}723$ gives stable estimates for every class.
 
 ### 5.3 Concrete Compressive Strength Regression
@@ -229,7 +229,7 @@ Every stage of the pipeline enforces five non-negotiable experimental controls:
 | A5 | 128–64 ReLU + Drop 0.3 + L2 $10^{-4}$ | 9,473 | 54 | 39 | 14.69 | 0.1408 | 4.621 | 6.099 | 0.8606 |
 | A6 | 128–64 ReLU + BN + Drop 0.2 | 10,049 | 53 | 38 | 14.51 | 0.1358 | 4.601 | 6.221 | 0.8550 |
 
-**What this shows:** **`A3` (`256–128 ReLU`)** wins decisively on validation (`RMSE = 5.375 MPa`, `MAE = 3.801 MPa`, $R^2 = 0.8918$), beating the dropout-regularised models (`A5`, `A6`) by `0.72–0.85 MPa` RMSE.  
+**What this shows:** **`A3` (`256–128 ReLU`)** achieves the lowest validation RMSE on this single 60/20/20 split (`RMSE = 5.375 MPa`, `MAE = 3.801 MPa`, $R^2 = 0.8918$), outperforming the dropout-regularised models (`A5`, `A6`) by `0.72–0.85 MPa` RMSE on this validation set.  
 **Why:** Concrete strength is a smooth, low-noise nonlinear function of water–cement ratio, curing age, and additives ($N_{\text{train}} = 618$); stochastic dropout injects estimation noise into continuous scalar outputs and causes underfitting.  
 **Limitation:** `A3` uses 35,329 parameters on 618 training rows, relying heavily on early stopping (`best_epoch = 50`) to prevent overfitting.
 
@@ -307,7 +307,7 @@ Every stage of the pipeline enforces five non-negotiable experimental controls:
 | `PCA_n15` (88.6% var) | 0.9429 | 0.9200 | 0.9574 | 0.9876 | 56 |
 | `PCA_n20` (94.4% var) | 0.9429 | 0.9200 | 0.9574 | 0.9813 | 52 |
 
-**What this shows:** Mutual Information (`MI`) beats linear ANOVA $F$ dramatically at `k = 10` (`Val Bal Acc = 0.9400` vs `0.8089`), and `SelectKBest_MI_k20` ties `All_Features` on accuracy/F1 (`0.9714` / `0.9783`), but **`All_Features`** achieves higher validation ROC-AUC (`0.9751` vs `0.9573`) and fewer support vectors (`53` vs `58`), so `All_Features` is selected.  
+**What this shows:** Mutual Information (`MI`) outperforms linear ANOVA $F$ substantially at `k = 10` on this validation split (`Val Bal Acc = 0.9400` vs `0.8089`, `+13.1 pp`), and `SelectKBest_MI_k20` ties `All_Features` on accuracy/F1 (`0.9714` / `0.9783`), while **`All_Features`** achieves higher validation ROC-AUC (`0.9751` vs `0.9573`) and fewer support vectors (`53` vs `58`), so `All_Features` is selected on validation.  
 **Why:** ANOVA $F$ only detects linear mean shifts between classes, whereas MI detects nonlinear radar-return dependencies; meanwhile, the RBF kernel already regularises all 33 features effectively via its margin penalty.  
 **Limitation:** Fixing $(C, \gamma) = (10, 0.01)$ across subspaces cleanly isolates representation effects and avoids overfitting the 70-sample validation set, though re-tuning $(C, \gamma)$ per PCA dimension could shift PCA rankings slightly.
 
@@ -333,7 +333,7 @@ Every stage of the pipeline enforces five non-negotiable experimental controls:
 
 **What this shows:** The selected RBF SVM classifies `67/71` unseen radar returns correctly (`Acc = 0.9437`, `Bal Acc = 0.9383`, `F1 = 0.9565`, `ROC-AUC = 0.9757`) with perfectly symmetric errors (`2 FP`, `2 FN`).  
 **Why:** The validation-selected radial margin transfers cleanly to unseen data, matching validation ROC-AUC almost identically (`0.9757` test vs `0.9751` val).  
-**Limitation:** The 95% Wilson interval (`[0.864, 0.978]`, width `11.4 pp`) and Bad-class recall interval (`[0.750, 0.978]` on `n = 25`) demonstrate substantial finite-sample uncertainty.
+**Limitation:** The 95% Wilson binomial proportion CI (`[0.864, 0.978]`, width `11.4 pp`) and Bad-class recall binomial proportion CI (`[0.750, 0.978]` on `n = 25`) demonstrate substantial finite-sample uncertainty on this single split ($n_{\text{test}} = 71$).
 
 ![Ionosphere Test Confusion Matrix and ROC Curve](figures/task_b_test_cm_roc.png)
 
@@ -360,10 +360,10 @@ Every stage of the pipeline enforces five non-negotiable experimental controls:
 ![MNIST CNN Learning Curves](figures/task_c_cnn_learning_curves.png)
 
 **What this shows:** `C1` overfits rapidly after epoch 5 (val loss rebounds above `0.08`), whereas `C2` and `C3` sustain steady validation loss decay down to `~0.031` under `ReduceLROnPlateau`.  
-**Why:** Visually proves that BatchNorm + Dropout + light augmentation prevent the severe early memorisation seen in the unregularised 2-block baseline `C1`.  
+**Why:** Visually indicates that BatchNorm + Dropout + light augmentation substantially reduce the early overfitting observed in the unregularised 2-block baseline `C1` on this split.  
 **Limitation:** Training loss in `C3` stays slightly higher than validation loss during training because dropout and random geometric jitter are active only during the training pass.
 
-### 7.2 End-to-End Best CNN (`C3`) Final Test Evaluation ($N_{\text{test}} = 2{,}000$)
+### 7.2 Validation-Selected CNN (`C3`) Final Single-Touch Test Evaluation ($N_{\text{test}} = 2{,}000$)
 
 | Digit | Precision | Recall | F1-Score | Support |
 |---|---:|---:|---:|---:|
@@ -404,7 +404,7 @@ Every stage of the pipeline enforces five non-negotiable experimental controls:
 | **Frozen CNN + SVM (RBF)** | `C = 10, gamma = auto` | **0.9890** | **0.9890** | 0.9890 | 0.9889 | **0.18** |
 | **Frozen CNN + Random Forest** | `n_estimators = 300, max_depth = None` | 0.9890 | 0.9890 | 0.9875 | 0.9874 | 2.91 |
 
-**What this shows:** All three frozen-feature classifiers match the end-to-end CNN within `±0.20 pp` on test accuracy (`0.9875`–`0.9900`); `Frozen CNN + ANN (MLP)` achieves the highest test accuracy (`0.9900`, 20 errors), while `Frozen CNN + SVM (RBF)` trains in **0.18 s** with `0.9890` test accuracy.  
+**What this shows:** All three validation-tuned frozen-feature classifiers match the validation-selected end-to-end CNN (`C3`) within `±0.20 pp` on test accuracy (`0.9875`–`0.9900`); `Frozen CNN + ANN (MLP)` records the highest observed test accuracy among the pre-specified options (`0.9900`, 20 errors — test was reported once and never used for selection), while `Frozen CNN + SVM (RBF)` trains in **0.18 s** with `0.9890` test accuracy.  
 **Why:** The `C3` penultimate 128-d representation already linearises and clusters handwritten digit classes so effectively that a lightweight MLP, max-margin RBF SVM, or Random Forest [11] requires minimal compute to separate them.  
 **Limitation:** The frozen classifiers still inherit the `48.09 s` one-time cost of training `C3` on the 6,000 training images, and `±0.10–0.20 pp` differences on $N_{\text{test}} = 2{,}000$ represent only 2–4 images.
 
@@ -446,9 +446,9 @@ Every stage of the pipeline enforces five non-negotiable experimental controls:
 
 ## 10. Verification Appendix
 
-### A.1 Requirements Audit Checklist (35 + 25 + 40 = 100 Points)
+### A.1 Self-Audit Checklist (35 + 25 + 40 = 100 Points — Brief Self-Check, Not a Guaranteed Mark)
 
-> **Audit Basis Note:** The original assignment PDF was not accessed during this audit; every criterion below is audited directly against Raouf's requirements brief and the `35 + 25 + 40 = 100` marking scheme.
+> **Self-Audit Disclosure:** The original assignment PDF was not accessed during this audit; every criterion below is self-audited against Raouf's requirements brief and the `35 + 25 + 40 = 100` marking breakdown. This score is an internal completeness self-check, not a guaranteed course grade.
 
 | # | Requirement | Max Pts | Where Satisfied (Notebook + Report) | Concrete Evidence | Status | Score |
 |---|---|---:|---|---|---|---:|
@@ -465,10 +465,10 @@ Every stage of the pipeline enforces five non-negotiable experimental controls:
 | | **Task B Subtotal** | **25** | | | **PASS** | **25 / 25** |
 | **C1** | MNIST 10k stratified subset (`seed=42`) from 60k pool, 6k/2k/2k split, official test unused (stated), pixels `/255` | 6 | NB Cells 3–4; Report §3, §4.4 | `6000/2000/2000`, `eda_mnist_samples.png`, explicitly stated in NB & Report | PASS | 6 / 6 |
 | **C2** | 3 CNN configs (`C1`, `C2`, `C3` with light shift/rot, NO flips), Adam + ReduceLROnPlateau + EarlyStopping, epochs/time/params | 12 | NB Cell 14; Report §7.1 | `task_c_cnn_val_results.csv`: `C1` `0.9755`, `C2` `0.9870`, `C3` `0.9875` (selected) | PASS | 12 / 12 |
-| **C3** | Best CNN test metrics (acc, macro-F1, per-class report, CM, learning curves, misclassified examples) + interpretation | 10 | NB Cell 15; Report §7.2 | `C3` Test Acc `0.9895`, Macro-F1 `0.9894`, 21/2000 errors; 3 PNGs + per-class CSV | PASS | 10 / 10 |
-| **C4** | Frozen best CNN backbone (train-only), penultimate features scaled train-only -> ANN, SVM (RBF val-tuned), RF (val-tuned) in one comparison table | 12 | NB Cell 16; Report §7.3 | `task_c_frozen_comparison.csv` + PNG: End-to-End `0.9895`, MLP `0.9900`, SVM `0.9890`, RF `0.9875` | PASS | 12 / 12 |
+| **C3** | Validation-selected CNN (`C3`) single-touch test metrics (acc, macro-F1, per-class report, CM, learning curves, misclassified examples) + interpretation | 10 | NB Cell 15; Report §7.2 | `C3` Test Acc `0.9895`, Macro-F1 `0.9894`, 21/2000 errors; 3 PNGs + per-class CSV | PASS | 10 / 10 |
+| **C4** | Frozen validation-selected CNN backbone (train-only), penultimate features scaled train-only -> ANN, SVM (RBF val-tuned), RF (val-tuned) in one comparison table | 12 | NB Cell 16; Report §7.3 | `task_c_frozen_comparison.csv` + PNG: End-to-End `0.9895`, MLP `0.9900`, SVM `0.9890`, RF `0.9875` | PASS | 12 / 12 |
 | | **Task C Subtotal** | **40** | | | **PASS** | **40 / 40** |
-| | **TOTAL AUDIT GRADE** | **100** | | **0 gaps remaining** | **PASS** | **100 / 100** |
+| | **TOTAL SELF-AUDIT SCORE (NOT A GUARANTEED MARK)** | **100** | | **0 brief gaps remaining** | **PASS** | **100 / 100** |
 
 ### A.2 Reproducibility Checklist
 
@@ -483,7 +483,7 @@ Every stage of the pipeline enforces five non-negotiable experimental controls:
 ### A.3 Automated Tests & CI Verification Evidence
 
 - **Static Lint (`ruff check tests/`):** `All checks passed!` (0 warnings, 0 errors).
-- **Automated Test Suite (`pytest -v tests/`):** **9 / 9 passed**:
+- **Automated Test Suite (`pytest -v tests/`):** **12 / 12 passed**:
   1. `test_notebook_exists_and_valid_json` — nbformat v4 structure verified.
   2. `test_notebook_code_cells_parse_cleanly` — all 17 code cells parse cleanly via Python AST.
   3. `test_notebook_contains_zero_cross_validation_apis` — zero occurrences of `GridSearchCV`, `RandomizedSearchCV`, `cross_val_score`, `cross_validate`, `KFold`, `StratifiedKFold`, `CalibratedClassifierCV`, `RepeatedKFold`, `LeaveOneOut`, or `probability=True`.
@@ -491,8 +491,11 @@ Every stage of the pipeline enforces five non-negotiable experimental controls:
   5. `test_60_20_20_stratified_classification_split` — exact 60/20/20 sizes and class proportions verified.
   6. `test_60_20_20_quintile_regression_split_and_no_bin_feature` — exact sizes, balanced target means, and quintile bin absent from feature matrix.
   7. `test_train_only_preprocessing_prevents_leakage` — confirms scaler statistics come strictly from train under distribution-shifted val/test.
-  8. `test_wilson_confidence_interval_bounds` — verifies exact 95% Wilson CI math.
+  8. `test_wilson_confidence_interval_bounds` — verifies exact 95% Wilson binomial proportion CI math.
   9. `test_required_deliverables_when_executed` — verifies all 14 core result CSVs exist.
+  10. `test_notebook_execution_counts_sequential_and_no_errors` — verifies sequential `1..17` execution counts, zero error outputs, no trailing empty cell, and title placeholders intact.
+  11. `test_report_required_sections_placeholders_and_no_repo_links` — verifies required report sections, placeholders, zero repo/HTTP links, zero `'pending'`, and no `'best on test'` phrasing.
+  12. `test_report_pdf_exists_and_no_repo_links` — verifies `REPORT.pdf` exists and contains zero repo/HTTP links.
 - **Continuous Integration (`.github/workflows/ci.yml`):** Automated `Standard ML Validation CI` workflow (Python 3.12, `ruff check tests/`, `pytest -v tests/`) executes on push/PR and passes green without re-running GPU training.
 
 ### A.4 Deliverable File Inventory
@@ -513,7 +516,7 @@ Every stage of the pipeline enforces five non-negotiable experimental controls:
 | Task C1 — MNIST (`C3`) | Macro-F1 | 0.9874 | 0.9894 | +0.0020 | Tightly consistent across 2,000-image splits |
 | Task C2 — Frozen+ANN | Macro-F1 | 0.9885 | 0.9898 | +0.0013 | Stable transfer from frozen `C3` backbone |
 
-**What this shows:** Across all five evaluations, final single-touch test performance closely tracks validation performance (or improves slightly on Concrete and MNIST), confirming zero leakage and zero overfitting to the validation split.  
+**What this shows:** Across all five evaluations on this single 60/20/20 split (`seed = 42`), final single-touch test performance closely tracks validation performance (or is slightly stronger on Concrete and MNIST), consistent with the absence of leakage or severe validation overfitting.  
 **Why:** Strict separation of train, validation, and test splits prevents optimistic validation bias from masking test degradation.  
 **Limitation:** Under a single fixed seed (`42`) without cross-validation, sensitivity to alternative random splits is bounded analytically via Wilson intervals on Ionosphere rather than multi-seed resampling; minor GPU floating-point nondeterminism can shift neural metrics in the 3rd–4th decimal place across hardware generations.
 
