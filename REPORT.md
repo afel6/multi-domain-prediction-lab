@@ -1,7 +1,7 @@
 # COE305 Machine Learning Practical Project — Standard ML Report
 
-**Student Name:** `[Full Name]`  
-**Student ID:** `[Student ID]`  
+**Student Name:** Abdalraouf Alkabir  
+**Student ID:** `2309015482`  
 **Section:** `[Section]`  
 **Course:** COE305 Machine Learning (Individual Work)  
 **Deadline:** 28 December 2026, 17:00 (Europe/Istanbul)  

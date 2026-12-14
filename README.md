@@ -1,6 +1,6 @@
 # COE305 Machine Learning Practical Project — Standard ML
 
-**Author:** Raouf (Individual Work)  
+**Author:** Abdalraouf Alkabir (`2309015482`, Individual Work)  
 **Deadline:** 28 December 2026, 17:00 (Europe/Istanbul)
 
 This directory contains the self-contained **Standard ML** deliverable implementing the doctor's exact requirements across four datasets and three tasks (ANN, SVM + Feature Selection/PCA, CNN + Frozen-Feature Transfer), with strict 60/20/20 splits, zero cross-validation, and train-only preprocessing.

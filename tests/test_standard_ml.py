@@ -179,8 +179,11 @@ def test_notebook_execution_counts_sequential_and_no_errors():
             assert out.get("output_type") != "error", f"Error output in code cell {idx}"
     assert "".join(nb["cells"][-1].get("source", [])).strip(), "Trailing empty cell detected"
     title_src = "".join(nb["cells"][0].get("source", []))
-    for ph in ("[Full Name]", "[Student ID]", "[Section]"):
-        assert ph in title_src, f"Missing placeholder {ph} in notebook title cell"
+    assert "Abdalraouf Alkabir" in title_src, "Missing student name in notebook title cell"
+    assert "2309015482" in title_src, "Missing student ID in notebook title cell"
+    assert "[Full Name]" not in title_src, "Unreplaced [Full Name] in notebook title cell"
+    assert "[Student ID]" not in title_src, "Unreplaced [Student ID] in notebook title cell"
+    assert "[Section]" in title_src, "Missing [Section] placeholder in notebook title cell"
 
 
 def test_report_required_sections_placeholders_and_no_repo_links():
@@ -188,8 +191,11 @@ def test_report_required_sections_placeholders_and_no_repo_links():
     assert report_md.exists(), "Missing REPORT.md"
     txt = report_md.read_text(encoding="utf-8")
     low = txt.lower()
-    for ph in ("[Full Name]", "[Student ID]", "[Section]"):
-        assert ph in txt, f"Missing placeholder {ph} in REPORT.md"
+    assert "Abdalraouf Alkabir" in txt, "Missing student name in REPORT.md"
+    assert "2309015482" in txt, "Missing student ID in REPORT.md"
+    assert "[Full Name]" not in txt, "Unreplaced [Full Name] in REPORT.md"
+    assert "[Student ID]" not in txt, "Unreplaced [Student ID] in REPORT.md"
+    assert "[Section]" in txt, "Missing [Section] placeholder in REPORT.md"
     for sec in (
         "## 1. Executive Summary",
         "## 2. Contents",
