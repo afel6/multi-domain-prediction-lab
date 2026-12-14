@@ -1,0 +1,5 @@
+Model,Selected_Params,Val_Accuracy,Val_Macro_F1,Test_Accuracy,Test_Macro_F1,Train_Time_s
+End-to-End CNN (C3),C2 + light shift/rotation aug (no flips),0.9875,0.9874107061752427,0.9895,0.9894243210953958,48.09
+Frozen CNN + ANN (MLP),"128-64 ReLU Drop0.2 (ep 4/14, 25,418 params)",0.9885,0.9884589258148028,0.99,0.9898288338969558,10.43
+Frozen CNN + SVM (RBF),"C=10, gamma=auto",0.989,0.9890039969819331,0.989,0.9888826596706526,0.18
+Frozen CNN + Random Forest,"n_estimators=300, max_depth=None",0.989,0.9889935818689622,0.9875,0.9873566051378267,2.91

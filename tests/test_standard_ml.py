@@ -1,0 +1,169 @@
+"""Automated protocol, anti-leakage, split, and notebook validation tests for standard-ml."""
+import ast
+import json
+import math
+import re
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+from sklearn.decomposition import PCA
+from sklearn.feature_selection import SelectKBest, VarianceThreshold, f_classif
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+NB_PATH = REPO_ROOT / "COE305_Raouf_Standard_ML.ipynb"
+
+FORBIDDEN_CV_TOKENS = [
+    "GridSearchCV",
+    "RandomizedSearchCV",
+    "cross_val_score",
+    "cross_validate",
+    "KFold",
+    "StratifiedKFold",
+    "CalibratedClassifierCV",
+    "RepeatedKFold",
+    "LeaveOneOut",
+    "probability=True",
+]
+
+
+def split_60_20_20(X, y, stratify_labels, seed=42):
+    X_tv, X_test, y_tv, y_test, s_tv, _ = train_test_split(
+        X, y, stratify_labels, test_size=0.20, random_state=seed, stratify=stratify_labels
+    )
+    X_train, X_val, y_train, y_val = train_test_split(
+        X_tv, y_tv, test_size=0.25, random_state=seed, stratify=s_tv
+    )
+    return X_train, X_val, X_test, y_train, y_val, y_test
+
+
+def test_notebook_exists_and_valid_json():
+    assert NB_PATH.exists(), f"Missing notebook at {NB_PATH}"
+    nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
+    assert nb.get("nbformat") == 4
+    assert len(nb.get("cells", [])) >= 15
+
+
+def test_notebook_code_cells_parse_cleanly():
+    nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
+    code_cells = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert len(code_cells) >= 10
+    for idx, cell in enumerate(code_cells, 1):
+        src = "".join(cell["source"])
+        ast.parse(src, filename=f"cell_{idx}")
+
+
+def test_notebook_contains_zero_cross_validation_apis():
+    nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
+    for idx, cell in enumerate(nb["cells"], 1):
+        if cell["cell_type"] != "code":
+            continue
+        src = "".join(cell["source"])
+        for token in FORBIDDEN_CV_TOKENS:
+            assert token not in src, f"Forbidden CV API '{token}' found in cell {idx}"
+
+
+def test_notebook_has_no_val_or_test_fit_transform():
+    nb = json.loads(NB_PATH.read_text(encoding="utf-8"))
+    pattern = re.compile(r"fit_transform\s*\([^)]*(?:val|_te|test)", re.IGNORECASE)
+    for idx, cell in enumerate(nb["cells"], 1):
+        if cell["cell_type"] != "code":
+            continue
+        src = "".join(cell["source"])
+        assert not pattern.search(src), f"Potential leakage (fit_transform on val/test) in cell {idx}"
+
+
+def test_60_20_20_stratified_classification_split():
+    rng = np.random.default_rng(42)
+    n = 1000
+    X = rng.normal(size=(n, 8))
+    y = np.array([0] * 600 + [1] * 250 + [2] * 150)
+    X_tr, X_val, X_te, y_tr, y_val, y_te = split_60_20_20(X, y, y, seed=42)
+
+    assert (len(X_tr), len(X_val), len(X_te)) == (600, 200, 200)
+    for split_y in (y_tr, y_val, y_te):
+        props = np.bincount(split_y) / len(split_y)
+        np.testing.assert_allclose(props, [0.60, 0.25, 0.15], atol=0.01)
+
+
+def test_60_20_20_quintile_regression_split_and_no_bin_feature():
+    rng = np.random.default_rng(42)
+    n = 1030
+    X = rng.normal(size=(n, 8))
+    y = rng.gamma(shape=3.0, scale=12.0, size=n)
+    quintiles = pd.qcut(y, q=5, labels=False, duplicates="drop")
+
+    X_tr, X_val, X_te, y_tr, y_val, y_te = split_60_20_20(X, y, quintiles, seed=42)
+    assert len(X_tr) + len(X_val) + len(X_te) == n
+    assert X_tr.shape[1] == 8  # quintile bin never appended as a feature
+    assert abs(len(X_tr) / n - 0.60) < 0.01
+    assert abs(len(X_val) / n - 0.20) < 0.01
+    assert abs(len(X_te) / n - 0.20) < 0.01
+    assert abs(y_tr.mean() - y_val.mean()) < 3.0
+    assert abs(y_tr.mean() - y_te.mean()) < 3.0
+
+
+def test_train_only_preprocessing_prevents_leakage():
+    rng = np.random.default_rng(42)
+    X_tr = rng.normal(loc=0.0, scale=1.0, size=(200, 12))
+    X_tr[:, 1] = 0.0  # constant feature like Ionosphere col 2
+    y_tr = rng.integers(0, 2, size=200)
+
+    # Shifted val/test distribution to verify scaler stats come strictly from train
+    X_val = rng.normal(loc=50.0, scale=10.0, size=(60, 12))
+    X_val[:, 1] = 0.0
+
+    pipe = Pipeline([
+        ("var", VarianceThreshold(threshold=0.0)),
+        ("scaler", StandardScaler()),
+        ("fs", SelectKBest(f_classif, k=6)),
+        ("pca", PCA(n_components=4, random_state=42)),
+    ])
+    Z_tr = pipe.fit_transform(X_tr, y_tr)
+    Z_val = pipe.transform(X_val)
+
+    assert Z_tr.shape == (200, 4)
+    assert Z_val.shape == (60, 4)
+    # Scaler mean must reflect train (~0), NOT val (~50)
+    assert np.all(np.abs(pipe.named_steps["scaler"].mean_) < 0.5)
+
+
+def test_wilson_confidence_interval_bounds():
+    z = 1.959963984540054
+    k, n = 64, 71
+    p = k / n
+    denom = 1.0 + (z ** 2) / n
+    center = (p + (z ** 2) / (2.0 * n)) / denom
+    half = (z * math.sqrt((p * (1.0 - p) + (z ** 2) / (4.0 * n)) / n)) / denom
+    lo, hi = center - half, center + half
+    assert 0.0 < lo < p < hi < 1.0
+    assert abs(p - 64 / 71) < 1e-12
+
+
+def test_required_deliverables_when_executed():
+    """Verify executed notebook outputs and CSVs when results/ exists."""
+    res_dir = REPO_ROOT / "results"
+    if not res_dir.exists():
+        pytest.skip("Colab results/ not generated yet")
+    expected_csvs = [
+        "dataset_summary.csv",
+        "task_a_drybean_val_results.csv",
+        "task_a_drybean_test_summary.csv",
+        "task_a_drybean_test_per_class.csv",
+        "task_a_concrete_val_results.csv",
+        "task_a_concrete_test_summary.csv",
+        "task_b_svm_kernel_sweep.csv",
+        "task_b_svm_best_per_kernel.csv",
+        "task_b_fs_pca_val_results.csv",
+        "task_b_pca_variance.csv",
+        "task_b_test_summary.csv",
+        "task_c_cnn_val_results.csv",
+        "task_c_cnn_test_per_class.csv",
+        "task_c_frozen_comparison.csv",
+    ]
+    for name in expected_csvs:
+        assert (res_dir / name).exists(), f"Missing expected result table: {name}"

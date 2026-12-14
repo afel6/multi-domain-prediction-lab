@@ -1,0 +1,2 @@
+Selected_Config,Architecture,Test_N,Test_Accuracy,Test_Balanced_Acc,Test_Macro_F1
+A3,256-128 ReLU,2723,0.9265515975027543,0.9365457154836816,0.937990856441905

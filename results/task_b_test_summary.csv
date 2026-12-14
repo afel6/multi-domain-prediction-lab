@@ -1,0 +1,2 @@
+Selected_Pipeline,Test_N,Correct_Count,Test_Accuracy,Test_Acc_Wilson95_Lo,Test_Acc_Wilson95_Hi,Test_Balanced_Acc,Test_F1,Test_ROC_AUC,Support_Vectors,TN,FP,FN,TP,Good_Recall_CI95,Bad_Recall_CI95
+"All_Features | rbf (C=10.0, gamma=0.01)",71,67,0.9436619718309859,0.8639039420002305,0.9778754806983033,0.9382608695652175,0.9565217391304348,0.9756521739130435,53,23,2,2,44,"[0.855, 0.988]","[0.750, 0.978]"

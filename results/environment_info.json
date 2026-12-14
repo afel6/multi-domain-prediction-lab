@@ -1,0 +1,15 @@
+{
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "scipy": "1.16.3",
+  "scikit_learn": "1.6.1",
+  "tensorflow": "2.21.0",
+  "keras": "3.15.1",
+  "gpu_count": 1,
+  "gpu_names": [
+    "Tesla T4"
+  ],
+  "seed": 42
+}

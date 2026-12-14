@@ -1,0 +1,5 @@
+Dataset,Source_DOI,Task,Total_Rows,Features,Missing,Train_60,Val_20,Test_20,Stratification
+Dry Bean,UCI 602 (10.24432/C50S4B),7-class classification,13611,16,0,8166,2722,2723,Class label
+Concrete,UCI 165 (10.24432/C5PK67),Regression (MPa),1030,8,0,618,206,206,Target quintile bins (split only)
+Ionosphere,UCI 52 (10.24432/C5W01B),Binary classification (g/b),351,34,0,210,70,71,Class label
+MNIST (10k subset),"LeCun et al. (60k pool, seed 42)",10-class image classification,10000,28x28x1 (784 px),0,6000,2000,2000,Digit class (official test unused)

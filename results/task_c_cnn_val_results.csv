@@ -1,0 +1,4 @@
+Config,Description,Params,Epochs_Run,Best_Epoch,Train_Time_s,Val_Loss,Val_Accuracy,Val_Macro_F1
+C1,"2 conv blocks (32, 64), no aug",421642,15,5,21.37,0.07946985214948654,0.9755,0.9752324290497452
+C2,"3 conv blocks (32, 64, 128) + BN + Dropout, no aug",242218,44,34,67.87,0.031977374106645584,0.987,0.9868458667177368
+C3,C2 + light shift/rotation aug (no flips),242218,34,24,48.09,0.031006945297122,0.9875,0.9874107061752427

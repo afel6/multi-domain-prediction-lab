@@ -1,0 +1,97 @@
+{
+  "total_runtime_sec": 636.45,
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scipy": "1.16.3",
+    "scikit_learn": "1.6.1",
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1",
+    "gpu_count": 1,
+    "gpu_names": [
+      "Tesla T4"
+    ],
+    "seed": 42
+  },
+  "task_a_drybean_best": {
+    "Selected_Config": "A3",
+    "Architecture": "256-128 ReLU",
+    "Test_N": 2723,
+    "Test_Accuracy": 0.9265515975027543,
+    "Test_Balanced_Acc": 0.9365457154836816,
+    "Test_Macro_F1": 0.937990856441905
+  },
+  "task_a_concrete_best": {
+    "Selected_Config": "A3",
+    "Architecture": "256-128 ReLU",
+    "Test_N": 206,
+    "Test_MAE_MPa": 3.1843812465667725,
+    "Test_RMSE_MPa": 4.237548539775459,
+    "Test_R2": 0.9340760111808777
+  },
+  "task_b_ionosphere_best": {
+    "Selected_Pipeline": "All_Features | rbf (C=10.0, gamma=0.01)",
+    "Test_N": 71,
+    "Correct_Count": 67,
+    "Test_Accuracy": 0.9436619718309859,
+    "Test_Acc_Wilson95_Lo": 0.8639039420002305,
+    "Test_Acc_Wilson95_Hi": 0.9778754806983033,
+    "Test_Balanced_Acc": 0.9382608695652175,
+    "Test_F1": 0.9565217391304348,
+    "Test_ROC_AUC": 0.9756521739130435,
+    "Support_Vectors": 53,
+    "TN": 23,
+    "FP": 2,
+    "FN": 2,
+    "TP": 44,
+    "Good_Recall_CI95": "[0.855, 0.988]",
+    "Bad_Recall_CI95": "[0.750, 0.978]"
+  },
+  "task_c_cnn_best": {
+    "Selected_Config": "C3",
+    "Val_Accuracy": 0.9875,
+    "Val_Macro_F1": 0.9874107061752427,
+    "Test_Accuracy": 0.9895,
+    "Test_Macro_F1": 0.9894243210953958
+  },
+  "task_c_frozen_comparison": [
+    {
+      "Model": "End-to-End CNN (C3)",
+      "Selected_Params": "C2 + light shift/rotation aug (no flips)",
+      "Val_Accuracy": 0.9875,
+      "Val_Macro_F1": 0.9874107061752427,
+      "Test_Accuracy": 0.9895,
+      "Test_Macro_F1": 0.9894243210953958,
+      "Train_Time_s": 48.09
+    },
+    {
+      "Model": "Frozen CNN + ANN (MLP)",
+      "Selected_Params": "128-64 ReLU Drop0.2 (ep 4/14, 25,418 params)",
+      "Val_Accuracy": 0.9885,
+      "Val_Macro_F1": 0.9884589258148028,
+      "Test_Accuracy": 0.99,
+      "Test_Macro_F1": 0.9898288338969558,
+      "Train_Time_s": 10.43
+    },
+    {
+      "Model": "Frozen CNN + SVM (RBF)",
+      "Selected_Params": "C=10, gamma=auto",
+      "Val_Accuracy": 0.989,
+      "Val_Macro_F1": 0.9890039969819331,
+      "Test_Accuracy": 0.989,
+      "Test_Macro_F1": 0.9888826596706526,
+      "Train_Time_s": 0.18
+    },
+    {
+      "Model": "Frozen CNN + Random Forest",
+      "Selected_Params": "n_estimators=300, max_depth=None",
+      "Val_Accuracy": 0.989,
+      "Val_Macro_F1": 0.9889935818689622,
+      "Test_Accuracy": 0.9875,
+      "Test_Macro_F1": 0.9873566051378267,
+      "Train_Time_s": 2.91
+    }
+  ]
+}
