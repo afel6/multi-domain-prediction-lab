@@ -1,8 +1,11 @@
 # COE305 Machine Learning Practical Project — Standard ML Report
 
-**Author:** Raouf (Individual Work)  
-**Course:** COE305 Machine Learning  
+**Student Name:** `[Full Name]`  
+**Student ID:** `[Student ID]`  
+**Section:** `[Section]`  
+**Course:** COE305 Machine Learning (Individual Work)  
 **Deadline:** 28 December 2026, 17:00 (Europe/Istanbul)  
+**Submission Deliverables:** (1) `COE305_Raouf_Standard_ML.ipynb` (executed notebook with all outputs embedded) · (2) `REPORT.pdf` (this standalone report)  
 **Execution Environment:** Google Colab (Tesla T4 GPU, Python 3.13.18, TensorFlow 2.21.0, Keras 3.15.1, scikit-learn 1.6.1)  
 **Total End-to-End Runtime:** 636.5 s (10.61 minutes) | **Global Seed:** `42`
 
